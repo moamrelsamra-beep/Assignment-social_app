@@ -11,14 +11,45 @@ import UserRepository from "../../DB/repositories/user.repository";
 import { AvailabilityEnum } from "../../common/enum/post.enum.js";
 import { PostAvailability } from "../../common/utils/post.availability.js";
 import commentRepository from "../../DB/repositories/comment.repository.js";
-      
+import admin from "firebase-admin";
+import NotificationRepository from "../../DB/repositories/Notification.repository.js";
+
 
 class PostService {
   private readonly _postRepo = PostRepository;
   private readonly _userRepo = UserRepository;
   private readonly _commentRepo = commentRepository;
+  private readonly _notificationRepo = NotificationRepository;
+
   private readonly s3Service = new S3Service();
   constructor() {}
+  
+   sendNotifications = async ({
+    tokens,
+    title,
+    body,
+    data,
+  }: {
+    tokens: string[];
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+  }) => {
+    try {
+      if (!tokens?.length) return;
+      await NotificationService.sendNotifications({
+        tokens,
+        title: "you were tagged in a post",
+        body: "You were mentioned in a post",
+        
+      });
+    } catch (error) {
+      console.error("FCM error:", error);
+    }
+  };
+
+  // ... باقي الـ methods
+
 
   createPost = successResponse(
     async (req: Request, res: Response, next: NextFunction) => {
@@ -70,7 +101,7 @@ class PostService {
       }
 
       if (fcmTokens?.length) {
-        await NotificationService.sendNotifications({
+        await this.sendNotifications({
           tokens: fcmTokens,
           title: "You were tagged in a post",
           body: `${req.user.firstName} mentioned you in a post`,
@@ -160,7 +191,7 @@ class PostService {
       if (content != undefined) post.content = content;
 
       if (fcmTokens?.length) {
-        await NotificationService.sendNotifications({
+        await this.sendNotifications({
           tokens: fcmTokens,
           title: "You were tagged in a post",
           body: `${req.user.firstName} mentioned you in a post`,

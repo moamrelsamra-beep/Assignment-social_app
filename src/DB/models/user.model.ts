@@ -34,7 +34,9 @@ const userSchema= new mongoose.Schema<IUser>({
     profileImage:String,
     bio: String,
     isPrivate: {type:Boolean,default:false},
-    changeCredentialAt: Date.UTC,
+    changeCredentialAt: {
+  type: Date,
+},
     friends: [{type:Types.ObjectId,ref:"User"}]
 
 },{

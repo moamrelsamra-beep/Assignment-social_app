@@ -1,14 +1,59 @@
+// import mongoose, { Types } from "mongoose";
+// //import { OnModelEnum } from "../../common/enum/post.enum.js";
+
+// export interface IComment {
+//   content: string;
+//   attachments: string[];
+//   folderId: string;
+//   createdBy: Types.ObjectId;
+//   refId: Types.ObjectId;
+//   //onModel: OnModelEnum;
+//   postId: Types.ObjectId;
+//   tags?: Types.ObjectId[];
+//   likes?: Types.ObjectId[];
+// }
+
+// const CommentScheme = new mongoose.Schema<IComment>({
+//   content: { type: String, trim: true, required: function () { return !this.attachments.length } },
+//   attachments: [String],
+//   folderId: { type: String, trim: true, required: true },
+//   createdBy: { type: Types.ObjectId, ref: "User", required: true },
+//   refId: { type: Types.ObjectId, refPath: "onModel", required: true },
+//   //onModel: { type: String, enum: OnModelEnum, required: true },
+//   tags: [{ type: Types.ObjectId, ref: "User" }],
+//   likes: [{ type: Types.ObjectId, ref: "User" }],
+//   postId: { type: Types.ObjectId, ref: "Post", required: true, index: true },
+// }, {
+//   timestamps: true,
+//   strictQuery: true,
+
+//   toJSON: { virtuals: true },
+//   toObject: { virtuals: true }
+// })
+
+// CommentScheme.virtual("replies", {
+//   ref: "Comment",
+//   localField: "_id",
+//   foreignField: "commentId",
+// })
+
+// const CommentModel = mongoose.models.Comment || mongoose.model<IComment>("Comment", CommentScheme)
+// export default CommentModel
+
+
 import mongoose, { Types } from "mongoose";
 //import { OnModelEnum } from "../../common/enum/post.enum.js";
 
 export interface IComment {
   content: string;
   attachments: string[];
-  folderId: string;
+  folderId?: string;
   createdBy: Types.ObjectId;
-  refId: Types.ObjectId;
+  //refId: Types.ObjectId;
   //onModel: OnModelEnum;
   postId: Types.ObjectId;
+  // null/undefined => main comment, otherwise => reply to this comment
+  parentId?: Types.ObjectId | null;
   tags?: Types.ObjectId[];
   likes?: Types.ObjectId[];
 }
@@ -16,10 +61,11 @@ export interface IComment {
 const CommentScheme = new mongoose.Schema<IComment>({
   content: { type: String, trim: true, required: function () { return !this.attachments.length } },
   attachments: [String],
-  folderId: { type: String, trim: true, required: true },
+  folderId: { type: String, trim: true },               // was required -> createComment doesn't send it
   createdBy: { type: Types.ObjectId, ref: "User", required: true },
-  refId: { type: Types.ObjectId, refPath: "onModel", required: true },
+  //refId: { type: Types.ObjectId, refPath: "onModel", required: true },  // commented: onModel is disabled
   //onModel: { type: String, enum: OnModelEnum, required: true },
+  parentId: { type: Types.ObjectId, ref: "Comment", default: null, index: true },
   tags: [{ type: Types.ObjectId, ref: "User" }],
   likes: [{ type: Types.ObjectId, ref: "User" }],
   postId: { type: Types.ObjectId, ref: "Post", required: true, index: true },
@@ -31,10 +77,11 @@ const CommentScheme = new mongoose.Schema<IComment>({
   toObject: { virtuals: true }
 })
 
+// replies of a comment = comments whose parentId equals this comment _id
 CommentScheme.virtual("replies", {
   ref: "Comment",
   localField: "_id",
-  foreignField: "commentId",
+  foreignField: "parentId",
 })
 
 const CommentModel = mongoose.models.Comment || mongoose.model<IComment>("Comment", CommentScheme)

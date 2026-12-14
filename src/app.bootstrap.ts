@@ -10,8 +10,9 @@ import connectionDB from "./DB/connectionDB.js";
 import  RedisService  from "./DB/redis.connection.js";
 import "./common/types/request.type"
 import { S3Service } from "./common/service/s3.service.js";
-import { NotificationService } from "./common/service/notifictaion.service.js";
+import  NotificationService  from "./common/service/notifictaion.service.js";
 import { title } from "process";
+import { GraphQLObjectType, GraphQLSchema, GraphQLString, GraphQLInt, GraphQLNonNull, GraphQLList } from "graphql";
 const app = express();
 const port =PORT;
 const limiter = rateLimit({
@@ -53,7 +54,7 @@ const bootstarp = async () => {
             title:"HIIII",
             body: "HII tany"
             }
-        })
+        }) 
         res.status(200).json({ message: "Notification sent" })
     }
     )
@@ -88,8 +89,6 @@ const bootstarp = async () => {
         }
     })
      
-
-
     app.use("{/*demo}",  (req: Request, res: Response, next: NextFunction)=> {
        throw new AppError (`Url: ${req.originalUrl} with method ${req.method} not found`, 404)
        // res.status(404).json({})})

@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { type NextFunction, type Request, type Response } from "express";
 import { ZodType, z } from "zod";
 import { AppError } from "../utils/globalErrorHandling.js";
+import { GraphQLError } from "graphql";
 
 type ReqType = keyof Request
 type SchemaType= Partial<Record<ReqType, ZodType>>
@@ -46,4 +47,17 @@ export const generalRules = {
         // multer memory storage
         buffer: z.any().optional(),
     }),
+};
+
+export const validation_gql = async (schema: ZodType, data: any) => {
+  const result = schema.safeParse(data);
+
+  if (result.error?.message) {
+    throw new GraphQLError("validation error", {
+      extensions: {
+        message: JSON.parse(result.error.message),
+      },
+    });
+  }
+  return true;
 };

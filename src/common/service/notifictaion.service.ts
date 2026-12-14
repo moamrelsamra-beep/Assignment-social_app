@@ -1,41 +1,7 @@
-// import { App, initializeApp, cert } from "firebase-admin/app";
-// import { getMessaging } from "firebase-admin/messaging";
-// import { readFileSync } from "node:fs";
-// import { join } from "node:path";
-
-// class NotificationService {
-//     private client: App;
-
-//     constructor() {
-//         this.client = initializeApp({
-//             credential: cert(
-//                 JSON.parse(
-//                     readFileSync(
-//                         join(__dirname, "../../config/social-app-firebase-adminsdk-fbsvc-78c932d0ef.json"),
-//                         "utf-8"
-//                     )
-//                 )
-//             ),
-//         });
-//     }
-
-//     async sendNotification({ token, data }: { token: string; data: { title: string; body: string } }) {
-//         return await getMessaging(this.client).send({ token, data });
-//     }
-
-//     async sendNotifications({ tokens, data }: { tokens: string[]; data: { title: string; body: string } }) {
-//         return await getMessaging(this.client).sendEachForMulticast({ tokens, data });
-//     }
-// }
-
-
-
 import { cert, initializeApp, App } from 'firebase-admin/app';
 import { getMessaging, Messaging } from 'firebase-admin/messaging';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import fileData from './firebase.json';
 
-let fileData = JSON.parse(readFileSync(join(__dirname, "./firebase.json"), { encoding: "utf-8" }))
 
 export class NotificationService {
   private client: App
@@ -43,7 +9,7 @@ export class NotificationService {
 
   constructor() {
     this.client = initializeApp({
-      credential: cert(fileData)
+      credential: cert(fileData as any)
     })
     this.messaging = getMessaging(this.client)
   }
@@ -63,7 +29,7 @@ export class NotificationService {
         }
       }
     })
-    console.log(messages)
+   // console.log(messages)
     try {
       return await this.messaging.sendEach(messages)
     } catch (e) {

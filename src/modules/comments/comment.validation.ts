@@ -25,12 +25,7 @@ export const createPostSchema = {
                 ctx.addIssue({
                     code: "custom",
                     message: "Duplicate tags",
-                    path: ["tags"]
-                })
-            }
-        }
-    })
-}
+                    path: ["tags"]                })            }       }   })}
 
 export const updatePostschema = {
     body: z.strictObject({
@@ -53,29 +48,25 @@ export const updatePostschema = {
                 ctx.addIssue({
                     code: "custom",
                     message: "Duplicate tags",
-                    path: ["tags"]
-                })
-            }
-        }
-    })
-}
+                    path: ["tags"]               })           }     } })}
+
 
 export const createCommentSchema = {
-    params: z.strictObject({ postId: generalRules.id }),
+    params: z.strictObject({ postId: generalRules.id.optional() }),
     body: z.strictObject({
         content: z.string().trim().min(1, "content is required"),
     }),
 }
 
 export const updateCommentSchema = {
-    params: z.strictObject({ postId: generalRules.id, commentId: generalRules.id }),
+    params: z.strictObject({ postId: generalRules.id.optional(), commentId: generalRules.id.optional() }),
     body: z.strictObject({
         content: z.string().trim().min(1, "content is required"),
     }),
 }
 
 export const commentIdSchema = {
-    params: z.strictObject({ postId: generalRules.id, commentId: generalRules.id }),
+    params: z.strictObject({ postId: generalRules.id.optional(), commentId: generalRules.id.optional() }),
 }
 
 export const postCommentsSchema = {

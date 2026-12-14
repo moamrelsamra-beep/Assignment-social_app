@@ -16,6 +16,8 @@ import {
 } from "../../common/service/token.service.js";
 import { GOOGLE_CLIENT_ID } from "../../config/config.service.js";
 import { S3Service } from "../../common/service/s3.service.js";
+import { users } from "../graphql/graphql.fields.js";
+import { GraphQLError } from "graphql";
 
 class AuthService {
 
@@ -23,6 +25,20 @@ class AuthService {
     private readonly _googleClient = new OAuth2Client(GOOGLE_CLIENT_ID)
     private readonly s3Service = new S3Service()
 
+    //====================GraphQL====================
+   getUsers = (args: any) => {
+    const { id } = args;
+    return users.find((user: any) => user.id == id);
+  };
+
+  createUser = (args: any, users: any) => {
+    const userExist = users.find((user: any) => user.id == args.id);
+    if (userExist) throw new GraphQLError("user already exist");
+    users.push(args);
+    return args;
+  };
+
+  //====================REST API====================
     // ───────────────────────── 1) Registration & email verification ─────────────────────────
 
     signup = async (req: Request, res: Response, next: NextFunction) => {

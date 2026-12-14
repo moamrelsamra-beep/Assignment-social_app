@@ -68,7 +68,7 @@ export const resetPasswordSchema = {
             ctx.addIssue({
                 code: "custom",
                 message: "Passwords don't match",
-                path: ["cPassword"]
+                origin: ["cPassword"]
             });
         }
     })
@@ -79,5 +79,10 @@ export const googleLoginSchema = {
         idToken: z.string().min(1)
     })
 }
+
+export const getUserSchema =z.strictObject({
+    
+    authorization: z.string()
+})
 
 export { passwordRule }
